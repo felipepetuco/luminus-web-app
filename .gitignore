@@ -1,0 +1,3 @@
+# Ignorar diretórios de dependências
+node_modules/
+*.env*
