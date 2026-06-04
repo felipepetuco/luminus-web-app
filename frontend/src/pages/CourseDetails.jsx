@@ -1,0 +1,130 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { ArrowLeft, BookOpen, Video, FileText, FileDown, Loader2 } from 'lucide-react';
+
+export default function CourseDetails() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [curso, setCurso] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchCursoDetails = async () => {
+      try {
+        const response = await axios.get(`http://localhost:3333/api/cursos/${id}`);
+        setCurso(response.data);
+      } catch (err) {
+        console.error(err);
+        setError('Não foi possível carregar os detalhes do curso.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCursoDetails();
+  }, [id]);
+
+  const getIconPorTipo = (tipo) => {
+    switch(tipo) {
+      case 'VIDEO': return <Video size={18} color="var(--accent-primary)" />;
+      case 'TEXTO': return <FileText size={18} color="var(--success-color)" />;
+      case 'PDF': return <FileDown size={18} color="#ef4444" />;
+      default: return <FileText size={18} />;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="auth-layout">
+        <Loader2 className="animate-spin" color="var(--accent-primary)" size={48} />
+      </div>
+    );
+  }
+
+  if (error || !curso) {
+    return (
+      <div className="auth-layout" style={{ flexDirection: 'column' }}>
+        <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
+          <h2 className="text-error" style={{ marginBottom: '1rem' }}>Ops! {error}</h2>
+          <button className="btn-primary" onClick={() => navigate('/dashboard')}>Voltar para Dashboard</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }} className="animate-fade-in">
+      
+      <button 
+        onClick={() => navigate('/dashboard')}
+        style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', marginBottom: '1.5rem', padding: '0.5rem', transition: 'var(--transition-fast)' }}
+        onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
+        onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
+      >
+        <ArrowLeft size={18} /> Voltar para o Catálogo
+      </button>
+
+      <header className="glass-panel" style={{ padding: '2.5rem', marginBottom: '2.5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: 0, left: 0, width: '4px', height: '100%', background: 'var(--accent-primary)' }}></div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.5rem' }}>
+          <div style={{ background: 'rgba(99, 102, 241, 0.1)', padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
+            <BookOpen color="var(--accent-primary)" size={40} />
+          </div>
+          <div>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '600' }}>Curso</span>
+            <h1 style={{ fontSize: '2.2rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{curso.titulo}</h1>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginBottom: '1rem' }}>{curso.descricao}</p>
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)' }}>
+              <span>Criado por <strong>{curso.autor?.nome}</strong></span>
+              <span>•</span>
+              <span>{curso.aulas?.length} Módulos</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <h3 style={{ marginBottom: '1.5rem', fontSize: '1.4rem', fontWeight: '600' }}>Ementa do Curso</h3>
+        
+        {curso.aulas && curso.aulas.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {curso.aulas.map((aula) => (
+              <div key={aula.id} className="glass-panel" style={{ padding: '1.5rem', borderLeft: '2px solid var(--border-color)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                  <h4 style={{ fontSize: '1.2rem', fontWeight: '600' }}>
+                    <span style={{ color: 'var(--accent-primary)', marginRight: '0.5rem' }}>Módulo {aula.ordem}.</span>
+                    {aula.titulo}
+                  </h4>
+                  {/* Botão placeholder para a próxima etapa (Player de video) */}
+                  <button style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.4rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}>
+                    Iniciar Módulo
+                  </button>
+                </div>
+                
+                {aula.materiais && aula.materiais.length > 0 ? (
+                  <ul style={{ listStyle: 'none', marginLeft: '1rem' }}>
+                    {aula.materiais.map(mat => (
+                      <li key={mat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
+                        {getIconPorTipo(mat.tipo)}
+                        {mat.tipo === 'VIDEO' ? 'Vídeo-aula' : mat.tipo === 'PDF' ? 'Material de Apoio (PDF)' : 'Leitura'}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem', fontStyle: 'italic', marginLeft: '1rem' }}>Conteúdo em breve...</p>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
+            <p style={{ color: 'var(--text-secondary)' }}>As aulas deste curso ainda não foram publicadas.</p>
+          </div>
+        )}
+      </main>
+
+    </div>
+  );
+}
