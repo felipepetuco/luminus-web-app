@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { titulo, descricao } = body;
+    const { titulo, descricao, status } = body;
 
     if (!titulo || !descricao) {
       return NextResponse.json({ error: 'Título e descrição são obrigatórios' }, { status: 400 });
@@ -44,7 +44,8 @@ export async function POST(request: Request) {
       data: {
         titulo,
         descricao,
-        autorId: auth.user.id // Pegando o ID direto do token decodificado
+        status: status || 'RASCUNHO',
+        autorId: auth.user.id
       }
     });
 

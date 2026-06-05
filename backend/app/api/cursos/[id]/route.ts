@@ -44,11 +44,11 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
   try {
     const body = await request.json();
-    const { titulo, descricao } = body;
+    const { titulo, descricao, status } = body;
 
     const cursoAtualizado = await prisma.curso.update({
       where: { id },
-      data: { titulo, descricao }
+      data: { titulo, descricao, status }
     });
 
     return NextResponse.json(cursoAtualizado);

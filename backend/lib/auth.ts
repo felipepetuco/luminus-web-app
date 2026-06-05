@@ -24,3 +24,17 @@ export function verifyTeacherRole(request: Request) {
     return { error: 'Token inválido ou expirado', status: 401 };
   }
 }
+
+export async function getUserFromRequest(request: Request) {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  
+  const token = authHeader.split(' ')[1];
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    return decoded;
+  } catch (error) {
+    return null;
+  }
+}
+

@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import CourseDetails from './pages/CourseDetails';
+import LessonView from './pages/LessonView';
 import AdminCursos from './pages/AdminCursos';
 import CourseForm from './pages/CourseForm';
 
@@ -24,6 +25,21 @@ const PublicRoute = ({ children }) => {
   const { user } = useAuth();
   
   if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  
+  return children;
+};
+
+// Componente para proteger rotas administrativas (RBAC)
+const AdminRoute = ({ children }) => {
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (user.role !== 'PROFESSOR' && user.role !== 'LIDER') {
     return <Navigate to="/dashboard" replace />;
   }
   
@@ -69,30 +85,38 @@ function AppRoutes() {
           </PrivateRoute>
         } 
       />
+      <Route 
+        path="/aula/:id" 
+        element={
+          <PrivateRoute>
+            <LessonView />
+          </PrivateRoute>
+        } 
+      />
 
-      {/* Rotas Administrativas (Proteção extra de role será feita dentro dos componentes) */}
+      {/* Rotas Administrativas */}
       <Route 
         path="/admin/cursos" 
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <AdminCursos />
-          </PrivateRoute>
+          </AdminRoute>
         } 
       />
       <Route 
         path="/admin/cursos/novo" 
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <CourseForm />
-          </PrivateRoute>
+          </AdminRoute>
         } 
       />
       <Route 
         path="/admin/cursos/:id/editar" 
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <CourseForm />
-          </PrivateRoute>
+          </AdminRoute>
         } 
       />
       

@@ -23,6 +23,11 @@ enum TipoMaterial {
   PDF
 }
 
+enum StatusCurso {
+  ATIVO
+  RASCUNHO
+}
+
 model Usuario {
   id            String        @id @default(uuid())
   nome          String
@@ -31,6 +36,7 @@ model Usuario {
   role          Role
   cursosCriados Curso[]
   progressoQuiz ProgressoQuiz[]
+  progressoAula ProgressoAula[]
 
   @@map("usuarios")
 }
@@ -39,6 +45,7 @@ model Curso {
   id        String   @id @default(uuid())
   titulo    String
   descricao String
+  status    StatusCurso @default(RASCUNHO)
   criadoEm  DateTime @default(now())
   autorId   String
   autor     Usuario  @relation(fields: [autorId], references: [id])
@@ -54,7 +61,8 @@ model Aula {
   cursoId  String
   curso    Curso      @relation(fields: [cursoId], references: [id])
   materiais Material[]
-  quiz     Quiz?
+  quiz      Quiz?
+  progresso ProgressoAula[]
 
   @@map("aulas")
 }
@@ -101,4 +109,16 @@ model ProgressoQuiz {
   quiz        Quiz     @relation(fields: [quizId], references: [id])
 
   @@map("progresso_quizzes")
+}
+
+model ProgressoAula {
+  id            String   @id @default(uuid())
+  usuarioId     String
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id])
+  aulaId        String
+  aula          Aula     @relation(fields: [aulaId], references: [id])
+  dataConclusao DateTime @default(now())
+
+  @@unique([usuarioId, aulaId])
+  @@map("progresso_aulas")
 }

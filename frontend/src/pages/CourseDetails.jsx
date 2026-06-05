@@ -97,10 +97,9 @@ export default function CourseDetails() {
                     <span style={{ color: 'var(--accent-primary)', marginRight: '0.5rem' }}>Módulo {aula.ordem}.</span>
                     {aula.titulo}
                   </h4>
-                  {/* Botão placeholder para a próxima etapa (Player de video) */}
-                  <button style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.4rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}>
+                  <Link to={`/aula/${aula.id}`} style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.4rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-fast)', textDecoration: 'none' }}>
                     Iniciar Módulo
-                  </button>
+                  </Link>
                 </div>
                 
                 {aula.materiais && aula.materiais.length > 0 ? (
