@@ -20,7 +20,14 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
           include: {
             aulas: {
               orderBy: { ordem: 'asc' },
-              select: { id: true, titulo: true, ordem: true }
+              select: { 
+                id: true, 
+                titulo: true, 
+                ordem: true,
+                progresso: {
+                  where: { usuarioId: user.id }
+                }
+              }
             }
           }
         },

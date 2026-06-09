@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, BookOpen, Video, FileText, FileDown, Loader2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Video, FileText, FileDown, Loader2, CheckCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function CourseDetails() {
+  const { token } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
   const [curso, setCurso] = useState(null);
@@ -13,7 +15,8 @@ export default function CourseDetails() {
   useEffect(() => {
     const fetchCursoDetails = async () => {
       try {
-        const response = await axios.get(`http://localhost:3333/api/cursos/${id}`);
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const response = await axios.get(`http://localhost:3333/api/cursos/${id}`, { headers });
         setCurso(response.data);
       } catch (err) {
         console.error(err);
@@ -23,8 +26,10 @@ export default function CourseDetails() {
       }
     };
 
-    fetchCursoDetails();
-  }, [id]);
+    if (id) {
+      fetchCursoDetails();
+    }
+  }, [id, token]);
 
   const getIconPorTipo = (tipo) => {
     switch(tipo) {
@@ -97,12 +102,15 @@ export default function CourseDetails() {
             {curso.aulas.map((aula) => (
               <div key={aula.id} className="glass-panel" style={{ padding: '1.5rem', borderLeft: '2px solid var(--border-color)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                  <h4 style={{ fontSize: '1.2rem', fontWeight: '600' }}>
+                  <h4 style={{ fontSize: '1.2rem', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    {aula.progresso && aula.progresso.length > 0 && (
+                      <CheckCircle size={20} color="var(--success-color)" title="Módulo Concluído" />
+                    )}
                     <span style={{ color: 'var(--accent-primary)', marginRight: '0.5rem' }}>Módulo {aula.ordem}.</span>
                     {aula.titulo}
                   </h4>
                   <Link to={`/aula/${aula.id}`} style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.4rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-fast)', textDecoration: 'none' }}>
-                    Iniciar Módulo
+                    {aula.progresso && aula.progresso.length > 0 ? 'Revisar Módulo' : 'Iniciar Módulo'}
                   </Link>
                 </div>
                 

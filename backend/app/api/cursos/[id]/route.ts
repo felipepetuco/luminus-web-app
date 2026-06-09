@@ -1,13 +1,15 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
-import { verifyTeacherRole } from '../../../../lib/auth';
+import { verifyTeacherRole, getUserFromRequest } from '../../../../lib/auth';
 
 const prisma = new PrismaClient();
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   const { id } = params;
 
   try {
+    const user = await getUserFromRequest(request);
+
     const curso = await prisma.curso.findUnique({
       where: { id },
       include: {
@@ -20,7 +22,12 @@ export async function GET(request: Request, { params }: { params: { id: string }
             materiais: true,
             quiz: {
               include: { questoes: true }
-            }
+            },
+            ...(user ? {
+              progresso: {
+                where: { usuarioId: user.id }
+              }
+            } : {})
           }
         }
       }

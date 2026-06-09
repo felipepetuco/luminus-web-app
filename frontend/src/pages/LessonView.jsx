@@ -213,7 +213,10 @@ export default function LessonView() {
                   transition: 'var(--transition-fast)'
                 }}
               >
-                <span style={{ fontSize: '0.8rem', opacity: 0.7, marginBottom: '0.2rem' }}>Aula {a.ordem}</span>
+                <span style={{ fontSize: '0.8rem', opacity: 0.7, marginBottom: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  {a.progresso && a.progresso.length > 0 && <CheckCircle size={12} color="var(--success-color)" />}
+                  Aula {a.ordem}
+                </span>
                 <span style={{ fontWeight: a.id === id ? '600' : '400' }}>{a.titulo}</span>
               </Link>
             ))}
