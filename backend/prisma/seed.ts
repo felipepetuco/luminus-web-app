@@ -5,6 +5,21 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('Iniciando o Seed do Banco de Dados...')
 
+  // 0. Criar um Administrador do Sistema
+  const admin = await prisma.usuario.upsert({
+    where: { email: 'admin@luminus.com' },
+    update: {},
+    create: {
+      nome: 'Admin do Sistema',
+      email: 'admin@luminus.com',
+      senha: 'hash_da_senha_aqui',
+      role: Role.ADMINISTRADOR,
+      isAluno: true,
+      isProfessor: true,
+    },
+  })
+  console.log(`🛡️ Administrador criado: ${admin.nome}`)
+
   // 1. Criar um Usuário Professor/Líder
   const professor = await prisma.usuario.upsert({
     where: { email: 'lideranca@igrejadasnacoes.com' },

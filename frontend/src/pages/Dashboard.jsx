@@ -47,7 +47,7 @@ export default function Dashboard() {
         </div>
         
         <div style={{ display: 'flex', gap: '1rem' }}>
-          {(user?.role === 'PROFESSOR' || user?.role === 'LIDER') && (
+          {(user?.isProfessor || user?.role === 'PROFESSOR' || user?.role === 'LIDER' || user?.role === 'ADMINISTRADOR') && (
             <button 
               onClick={() => navigate('/admin/cursos')}
               style={{ background: 'var(--accent-primary)', border: 'none', color: '#fff', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}
@@ -55,6 +55,16 @@ export default function Dashboard() {
               onMouseOut={(e) => { e.currentTarget.style.background = 'var(--accent-primary)' }}
             >
               Área do Professor
+            </button>
+          )}
+          {user?.role === 'ADMINISTRADOR' && (
+            <button 
+              onClick={() => navigate('/admin/usuarios')}
+              style={{ background: 'var(--accent-primary)', border: 'none', color: '#fff', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}
+              onMouseOver={(e) => { e.currentTarget.style.background = 'var(--accent-hover)' }}
+              onMouseOut={(e) => { e.currentTarget.style.background = 'var(--accent-primary)' }}
+            >
+              Usuários
             </button>
           )}
           <button 
@@ -134,8 +144,8 @@ export default function Dashboard() {
                     </div>
                   </div>
                   
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem', flexGrow: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                    {curso.descricao}
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem', lineHeight: '1.5', flex: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {curso.descricao ? curso.descricao.replace(/<[^>]+>/g, '') : ''}
                   </p>
                   
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>

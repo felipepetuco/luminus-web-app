@@ -8,6 +8,7 @@ import CourseDetails from './pages/CourseDetails';
 import LessonView from './pages/LessonView';
 import AdminCursos from './pages/AdminCursos';
 import CourseForm from './pages/CourseForm';
+import AdminUsuarios from './pages/AdminUsuarios';
 
 // Componente para proteger rotas privadas
 const PrivateRoute = ({ children }) => {
@@ -39,7 +40,22 @@ const AdminRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
   
-  if (user.role !== 'PROFESSOR' && user.role !== 'LIDER') {
+  if (!user.isProfessor && user.role !== 'PROFESSOR' && user.role !== 'LIDER' && user.role !== 'ADMINISTRADOR') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  
+  return children;
+};
+
+// Componente para proteger rotas exclusivas do Administrador
+const SuperAdminRoute = ({ children }) => {
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (user.role !== 'ADMINISTRADOR') {
     return <Navigate to="/dashboard" replace />;
   }
   
@@ -117,6 +133,15 @@ function AppRoutes() {
           <AdminRoute>
             <CourseForm />
           </AdminRoute>
+        } 
+      />
+      
+      <Route 
+        path="/admin/usuarios" 
+        element={
+          <SuperAdminRoute>
+            <AdminUsuarios />
+          </SuperAdminRoute>
         } 
       />
       

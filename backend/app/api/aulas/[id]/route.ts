@@ -57,12 +57,12 @@ export async function PUT(request: Request, { params }: { params: { id: string }
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { id } = params;
-  const { titulo, ordem } = await request.json();
+  const { titulo, ordem, conteudoTexto } = await request.json();
 
   try {
     const atualizada = await prisma.aula.update({
       where: { id },
-      data: { titulo, ordem }
+      data: { titulo, ordem, conteudoTexto }
     });
     return NextResponse.json(atualizada);
   } catch (error) {
@@ -77,20 +77,31 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
   const { id } = params;
 
   try {
-    const aula = await prisma.aula.findUnique({ where: { id } });
+    const aula = await prisma.aula.findUnique({ where: { id }, include: { quiz: true } });
     if (!aula) {
       return NextResponse.json({ error: 'Aula não encontrada' }, { status: 404 });
     }
     const cursoId = aula.cursoId;
 
-    // Deleta os materiais vinculados primeiro (Foreign Key Protection)
-    await prisma.material.deleteMany({ where: { aulaId: id } });
-    
-    // Deleta progresso associado
-    await prisma.progressoAula.deleteMany({ where: { aulaId: id } });
+    await prisma.$transaction(async (tx) => {
+      // 1. Deletar materiais e progresso de aula
+      await tx.material.deleteMany({ where: { aulaId: id } });
+      await tx.progressoAula.deleteMany({ where: { aulaId: id } });
 
-    // Deleta a aula
-    await prisma.aula.delete({ where: { id } });
+      // 2. Deletar estrutura do Quiz (se existir)
+      if (aula.quiz) {
+        const questoes = await tx.questao.findMany({ where: { quizId: aula.quiz.id } });
+        const questoesIds = questoes.map(q => q.id);
+
+        await tx.progressoQuiz.deleteMany({ where: { quizId: aula.quiz.id } });
+        await tx.auditoriaQuestao.deleteMany({ where: { questaoId: { in: questoesIds } } });
+        await tx.questao.deleteMany({ where: { quizId: aula.quiz.id } });
+        await tx.quiz.delete({ where: { id: aula.quiz.id } });
+      }
+
+      // 3. Deletar a aula
+      await tx.aula.delete({ where: { id } });
+    });
 
     // Reordena as aulas restantes para não ter buracos
     const aulasRestantes = await prisma.aula.findMany({

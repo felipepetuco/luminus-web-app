@@ -115,6 +115,16 @@ export default function LessonView() {
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         
         <main style={{ flex: 1, overflowY: 'auto', padding: '2rem' }}>
+          
+          {aula.conteudoTexto && (
+            <div style={{ maxWidth: '900px', margin: '0 auto 2rem' }} className="glass-panel">
+              <div style={{ padding: '2rem' }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}><FileText color="var(--success-color)"/> Conteúdo da Aula</h3>
+                <div className="rich-text-content" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: aula.conteudoTexto }} />
+              </div>
+            </div>
+          )}
+
           {aula.materiais && aula.materiais.length > 0 ? (
             <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
               {aula.materiais.map((mat, idx) => (
@@ -169,13 +179,13 @@ export default function LessonView() {
           )}
 
           {/* Navegação inferior */}
-          <div style={{ maxWidth: '900px', margin: '3rem auto 0', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ maxWidth: '900px', margin: '3rem auto 0', display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
             {prevAula ? (
-              <Link to={`/aula/${prevAula.id}`} className="btn-outline">Aula Anterior</Link>
+              <Link to={`/aula/${prevAula.id}`} className="btn-outline" style={{ width: 'auto', minWidth: '160px' }}>Aula Anterior</Link>
             ) : <div/>}
             
             {nextAula ? (
-              <Link to={`/aula/${nextAula.id}`} className="btn-primary">Próxima Aula</Link>
+              <Link to={`/aula/${nextAula.id}`} className="btn-primary" style={{ width: 'auto', minWidth: '160px' }}>Próxima Aula</Link>
             ) : <div/>}
           </div>
         </main>

@@ -40,7 +40,7 @@ export default function AdminCursos() {
     }
   };
 
-  if (user?.role !== 'LIDER' && user?.role !== 'PROFESSOR') {
+  if (!user?.isProfessor && user?.role !== 'LIDER' && user?.role !== 'PROFESSOR' && user?.role !== 'ADMINISTRADOR') {
     return (
       <div className="auth-layout" style={{ flexDirection: 'column' }}>
         <AlertTriangle color="var(--error-color)" size={48} style={{ marginBottom: '1rem' }} />

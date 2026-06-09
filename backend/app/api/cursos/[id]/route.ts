@@ -17,7 +17,10 @@ export async function GET(request: Request, { params }: { params: { id: string }
         aulas: {
           orderBy: { ordem: 'asc' },
           include: {
-            materiais: true
+            materiais: true,
+            quiz: {
+              include: { questoes: true }
+            }
           }
         }
       }
@@ -67,22 +70,37 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
   const { id } = params;
 
   try {
-    // Para evitar erros de chave estrangeira, apagamos primeiro as dependências manualmente
-    // Busca as aulas deste curso
-    const aulas = await prisma.aula.findMany({ where: { cursoId: id } });
-    const aulaIds = aulas.map(a => a.id);
+    await prisma.$transaction(async (tx) => {
+      const aulas = await tx.aula.findMany({ where: { cursoId: id }, select: { id: true } });
+      const aulaIds = aulas.map(a => a.id);
 
-    // 1. Deletar materiais das aulas e quizzes das aulas
-    await prisma.material.deleteMany({ where: { aulaId: { in: aulaIds } } });
-    
-    // Opcional: Se os Quizzes estiverem vinculados, precisaria deletar questoes, progresso, etc.
-    // Para nosso escopo inicial, vamos focar nos materiais.
+      if (aulaIds.length > 0) {
+        const quizzes = await tx.quiz.findMany({ where: { aulaId: { in: aulaIds } }, select: { id: true } });
+        const quizIds = quizzes.map(q => q.id);
 
-    // 2. Deletar as aulas do curso
-    await prisma.aula.deleteMany({ where: { cursoId: id } });
+        if (quizIds.length > 0) {
+          const questoes = await tx.questao.findMany({ where: { quizId: { in: quizIds } }, select: { id: true } });
+          const questoesIds = questoes.map(q => q.id);
 
-    // 3. Deletar o curso
-    await prisma.curso.delete({ where: { id } });
+          await tx.progressoQuiz.deleteMany({ where: { quizId: { in: quizIds } } });
+          if (questoesIds.length > 0) {
+            await tx.auditoriaQuestao.deleteMany({ where: { questaoId: { in: questoesIds } } });
+          }
+          await tx.questao.deleteMany({ where: { quizId: { in: quizIds } } });
+        }
+
+        await tx.progressoAula.deleteMany({ where: { aulaId: { in: aulaIds } } });
+        await tx.material.deleteMany({ where: { aulaId: { in: aulaIds } } });
+        
+        if (quizIds.length > 0) {
+          await tx.quiz.deleteMany({ where: { aulaId: { in: aulaIds } } });
+        }
+
+        await tx.aula.deleteMany({ where: { cursoId: id } });
+      }
+
+      await tx.curso.delete({ where: { id } });
+    });
 
     return NextResponse.json({ message: 'Curso excluído com sucesso' });
   } catch (error) {

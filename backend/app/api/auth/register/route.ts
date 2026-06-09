@@ -57,6 +57,8 @@ export async function POST(request: Request) {
         id: novoUsuario.id,
         email: novoUsuario.email,
         role: novoUsuario.role,
+        isAluno: novoUsuario.isAluno,
+        isProfessor: novoUsuario.isProfessor,
       },
       JWT_SECRET,
       { expiresIn: '1d' }
@@ -69,6 +71,8 @@ export async function POST(request: Request) {
         nome: novoUsuario.nome,
         email: novoUsuario.email,
         role: novoUsuario.role,
+        isAluno: novoUsuario.isAluno,
+        isProfessor: novoUsuario.isProfessor,
       },
       token,
     }, { status: 201 });

@@ -5,9 +5,18 @@ import { CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function QuizViewer({ quiz, onComplete }) {
   const { token } = useAuth();
-  const [respostas, setRespostas] = useState({});
+  const [respostas, setRespostas] = useState(() => {
+    try {
+      if (quiz.progressoQuiz?.[0]?.respostasJson) {
+        return JSON.parse(quiz.progressoQuiz[0].respostasJson);
+      }
+    } catch (e) { }
+    return {};
+  });
   const [submitting, setSubmitting] = useState(false);
   const [resultado, setResultado] = useState(null);
+
+  const [resetting, setResetting] = useState(false);
 
   // Se já tiver progresso, mostra o resultado antigo
   const progressoAnterior = quiz.progressoQuiz?.[0];
@@ -17,6 +26,25 @@ export default function QuizViewer({ quiz, onComplete }) {
   const handleSelect = (questaoId, opcao) => {
     if (jaRespondido) return;
     setRespostas(prev => ({ ...prev, [questaoId]: opcao }));
+  };
+
+  const handleReset = async () => {
+    if (!window.confirm("Deseja realmente refazer o quiz? Sua nota anterior será apagada e você começará do zero.")) return;
+    
+    setResetting(true);
+    try {
+      await axios.post(`http://localhost:3333/api/quizzes/${quiz.id}/reset`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      // Limpar estados
+      setResultado(null);
+      setRespostas({});
+      if (onComplete) onComplete(); // Atualizar a tela pai se necessário
+    } catch (err) {
+      alert(err.response?.data?.error || 'Erro ao tentar resetar o quiz.');
+    } finally {
+      setResetting(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -38,7 +66,7 @@ export default function QuizViewer({ quiz, onComplete }) {
     const nota = (acertos / quiz.questoes.length) * 100;
 
     try {
-      await axios.post(`http://localhost:3333/api/quizzes/${quiz.id}/responder`, { nota }, {
+      await axios.post(`http://localhost:3333/api/quizzes/${quiz.id}/responder`, { nota, respostas }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setResultado({ nota });
@@ -55,17 +83,39 @@ export default function QuizViewer({ quiz, onComplete }) {
       <h3 style={{ marginBottom: '1.5rem', fontSize: '1.4rem' }}>📝 Avaliação de Conhecimento</h3>
 
       {jaRespondido && (
-        <div style={{ marginBottom: '1.5rem', padding: '1rem', background: notaFinal >= 70 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', border: `1px solid ${notaFinal >= 70 ? 'var(--success-color)' : 'var(--error-color)'}`, borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {notaFinal >= 70 ? <CheckCircle color="var(--success-color)" /> : <AlertCircle color="var(--error-color)" />}
-          <div>
-            <strong>Quiz Finalizado!</strong> Sua nota: {notaFinal.toFixed(1)} / 100
+        <div style={{ marginBottom: '1.5rem', padding: '1rem', background: notaFinal >= 70 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', border: `1px solid ${notaFinal >= 70 ? 'var(--success-color)' : 'var(--error-color)'}`, borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            {notaFinal >= 70 ? <CheckCircle color="var(--success-color)" /> : <AlertCircle color="var(--error-color)" />}
+            <div>
+              <strong>Quiz Finalizado!</strong> Sua nota: {notaFinal.toFixed(1)} / 100
+            </div>
           </div>
+          <button 
+            onClick={handleReset} 
+            disabled={resetting}
+            className="btn-outline" 
+            style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+          >
+            {resetting ? 'Resetando...' : 'Refazer Quiz'}
+          </button>
         </div>
       )}
 
-      {quiz.questoes.map((q, i) => (
+      {quiz.questoes.map((q, i) => {
+        const isWrongQuestion = jaRespondido && respostas[q.id] && respostas[q.id] !== q.respostaCorreta;
+        const isCorrectQuestion = jaRespondido && respostas[q.id] === q.respostaCorreta;
+        
+        return (
         <div key={q.id} style={{ marginBottom: '2rem' }}>
-          <p style={{ fontWeight: '600', marginBottom: '1rem' }}>{i + 1}. {q.enunciado}</p>
+          <p style={{ fontWeight: '600', marginBottom: '0.5rem' }}>{i + 1}. {q.enunciado}</p>
+          
+          {jaRespondido && (
+            <div style={{ marginBottom: '1rem', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem', color: isCorrectQuestion ? 'var(--success-color)' : isWrongQuestion ? 'var(--error-color)' : 'var(--text-secondary)' }}>
+              {isCorrectQuestion ? <CheckCircle size={16} /> : isWrongQuestion ? <AlertCircle size={16} /> : null}
+              {isCorrectQuestion ? 'Você acertou esta questão!' : isWrongQuestion ? 'Você errou esta questão.' : 'Não respondida'}
+            </div>
+          )}
+
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {q.opcoesJson.map((opcao, j) => {
               const isSelected = respostas[q.id] === opcao;
@@ -110,7 +160,8 @@ export default function QuizViewer({ quiz, onComplete }) {
             })}
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {!jaRespondido && (
         <button 

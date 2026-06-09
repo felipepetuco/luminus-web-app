@@ -75,7 +75,11 @@ export default function CourseDetails() {
           <div>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '600' }}>Curso</span>
             <h1 style={{ fontSize: '2.2rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>{curso.titulo}</h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginBottom: '1rem' }}>{curso.descricao}</p>
+            <div 
+              className="rich-text-content" 
+              style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginBottom: '1rem' }}
+              dangerouslySetInnerHTML={{ __html: curso.descricao }}
+            />
             <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)' }}>
               <span>Criado por <strong>{curso.autor?.nome}</strong></span>
               <span>•</span>

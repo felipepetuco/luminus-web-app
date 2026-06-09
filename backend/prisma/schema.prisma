@@ -15,6 +15,7 @@ enum Role {
   MEMBRO
   PROFESSOR
   LIDER
+  ADMINISTRADOR
 }
 
 enum TipoMaterial {
@@ -34,6 +35,8 @@ model Usuario {
   email         String        @unique
   senha         String
   role          Role
+  isAluno       Boolean       @default(true)
+  isProfessor   Boolean       @default(false)
   cursosCriados Curso[]
   progressoQuiz ProgressoQuiz[]
   progressoAula ProgressoAula[]
@@ -55,14 +58,15 @@ model Curso {
 }
 
 model Aula {
-  id       String     @id @default(uuid())
-  titulo   String
-  ordem    Int
-  cursoId  String
-  curso    Curso      @relation(fields: [cursoId], references: [id])
-  materiais Material[]
-  quiz      Quiz?
-  progresso ProgressoAula[]
+  id            String     @id @default(uuid())
+  titulo        String
+  conteudoTexto String?
+  ordem         Int
+  cursoId       String
+  curso         Curso      @relation(fields: [cursoId], references: [id])
+  materiais     Material[]
+  quiz          Quiz?
+  progresso     ProgressoAula[]
 
   @@map("aulas")
 }
@@ -93,6 +97,7 @@ model Questao {
   enunciado     String
   opcoesJson    String[] // Armazenar como JSON array de strings
   respostaCorreta String
+  ativo         Boolean  @default(true)
   quizId        String
   quiz          Quiz     @relation(fields: [quizId], references: [id])
 
@@ -100,14 +105,16 @@ model Questao {
 }
 
 model ProgressoQuiz {
-  id          String   @id @default(uuid())
-  nota        Float
-  dataTentativa DateTime @default(now())
-  usuarioId   String
-  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
-  quizId      String
-  quiz        Quiz     @relation(fields: [quizId], references: [id])
+  id            String   @id @default(uuid())
+  usuarioId     String
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id])
+  quizId        String
+  quiz          Quiz     @relation(fields: [quizId], references: [id])
+  nota          Float
+  respostasJson String?
+  dataConclusao DateTime @default(now())
 
+  @@unique([usuarioId, quizId])
   @@map("progresso_quizzes")
 }
 
@@ -121,4 +128,25 @@ model ProgressoAula {
 
   @@unique([usuarioId, aulaId])
   @@map("progresso_aulas")
+}
+
+model AuditoriaQuestao {
+  id            String   @id @default(uuid())
+  questaoId     String
+  acao          String   // INSERT, UPDATE, DELETE
+  detalhes      String?  // JSON com os campos alterados
+  usuarioId     String   // ID do usuário logado
+  dataAlteracao DateTime @default(now())
+
+  @@map("auditoria_questoes")
+}
+
+model HistoricoResetQuiz {
+  id           String   @id @default(uuid())
+  usuarioId    String
+  quizId       String
+  notaAnterior Float
+  dataReset    DateTime @default(now())
+
+  @@map("historico_reset_quizzes")
 }

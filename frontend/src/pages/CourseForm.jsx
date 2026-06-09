@@ -39,6 +39,11 @@ export default function CourseForm() {
   const [quizModalOpen, setQuizModalOpen] = useState(false);
   const [activeQuizAula, setActiveQuizAula] = useState(null);
 
+  // Estados para Modal de Texto da Aula (novo conteudoTexto)
+  const [aulaTextModalOpen, setAulaTextModalOpen] = useState(false);
+  const [activeAulaForText, setActiveAulaForText] = useState(null);
+  const [aulaTexto, setAulaTexto] = useState('');
+
   const config = { headers: { Authorization: `Bearer ${token}` } };
 
   const fetchCurso = async () => {
@@ -121,6 +126,28 @@ export default function CourseForm() {
       setEditingAulaId(null);
     } catch (err) {
       alert('Erro ao editar aula');
+    }
+  };
+
+  const openAulaTextModal = (aula) => {
+    setActiveAulaForText(aula);
+    setAulaTexto(aula.conteudoTexto || '');
+    setAulaTextModalOpen(true);
+  };
+
+  const saveAulaTexto = async () => {
+    if (!activeAulaForText) return;
+    try {
+      const sanitizedHTML = DOMPurify.sanitize(aulaTexto);
+      await axios.put(`http://localhost:3333/api/aulas/${activeAulaForText.id}`, { 
+        titulo: activeAulaForText.titulo,
+        conteudoTexto: sanitizedHTML 
+      }, config);
+      setAulas(aulas.map(a => a.id === activeAulaForText.id ? { ...a, conteudoTexto: sanitizedHTML } : a));
+      setAulaTextModalOpen(false);
+      setActiveAulaForText(null);
+    } catch (err) {
+      alert('Erro ao salvar o conteúdo da aula');
     }
   };
 
@@ -224,7 +251,7 @@ export default function CourseForm() {
     }
   };
 
-  if (user?.role !== 'LIDER' && user?.role !== 'PROFESSOR') {
+  if (!user?.isProfessor && user?.role !== 'LIDER' && user?.role !== 'PROFESSOR' && user?.role !== 'ADMINISTRADOR') {
     return <div style={{ padding: '2rem', textAlign: 'center' }}>Acesso Negado</div>;
   }
 
@@ -375,6 +402,9 @@ export default function CourseForm() {
                         <button onClick={() => handleNovoMaterial(aula.id)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px dashed var(--border-color)', color: 'var(--text-secondary)', padding: '0.3rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer' }}>
                           + Anexar Vídeo/PDF/Texto
                         </button>
+                        <button onClick={() => openAulaTextModal(aula)} style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid var(--success-color)', color: 'var(--success-color)', padding: '0.3rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', marginLeft: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <FileText size={14} /> Editar Conteúdo da Aula
+                        </button>
                         <button onClick={() => { setActiveQuizAula(aula); setQuizModalOpen(true); }} style={{ background: 'rgba(99, 102, 241, 0.1)', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.3rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', marginLeft: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
                           <ClipboardList size={14} /> {aula.quiz ? 'Gerenciar Quiz' : 'Adicionar Quiz'}
                         </button>
@@ -388,7 +418,7 @@ export default function CourseForm() {
         </>
       )}
 
-      {/* Modal TipTap para Novo Texto */}
+      {/* Modal TipTap para Novo Texto (Material Antigo) */}
       {textModalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div className="glass-panel" style={{ padding: '2rem', width: '800px', maxWidth: '90%' }}>
@@ -397,6 +427,20 @@ export default function CourseForm() {
             <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', justifyContent: 'flex-end' }}>
               <button className="btn-outline" onClick={() => setTextModalOpen(false)}>Cancelar</button>
               <button className="btn-primary" onClick={saveTextMaterial}>Salvar Texto</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal TipTap para Editar ConteudoTexto da Aula */}
+      {aulaTextModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div className="glass-panel" style={{ padding: '2rem', width: '800px', maxWidth: '90%' }}>
+            <h3 style={{ marginBottom: '1.5rem' }}>Editar Conteúdo: {activeAulaForText?.titulo}</h3>
+            <RichTextEditor content={aulaTexto} onChange={setAulaTexto} />
+            <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', justifyContent: 'flex-end' }}>
+              <button className="btn-outline" onClick={() => setAulaTextModalOpen(false)}>Cancelar</button>
+              <button className="btn-primary" onClick={saveAulaTexto}>Salvar Conteúdo</button>
             </div>
           </div>
         </div>
