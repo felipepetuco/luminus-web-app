@@ -29,6 +29,12 @@ enum StatusCurso {
   RASCUNHO
 }
 
+enum StatusMatricula {
+  MATRICULADO
+  DESISTIU
+  CONCLUIU
+}
+
 model Usuario {
   id            String        @id @default(uuid())
   nome          String
@@ -37,9 +43,10 @@ model Usuario {
   role          Role
   isAluno       Boolean       @default(true)
   isProfessor   Boolean       @default(false)
-  cursosCriados Curso[]
+  cursosMinistrados Curso[]
   progressoQuiz ProgressoQuiz[]
   progressoAula ProgressoAula[]
+  matriculas    Matricula[]
 
   @@map("usuarios")
 }
@@ -50,9 +57,11 @@ model Curso {
   descricao String
   status    StatusCurso @default(RASCUNHO)
   criadoEm  DateTime @default(now())
-  autorId   String
-  autor     Usuario  @relation(fields: [autorId], references: [id])
+  professorId String
+  professor   Usuario  @relation(fields: [professorId], references: [id])
   aulas     Aula[]
+  periodosMatricula PeriodoMatricula[]
+  matriculas        Matricula[]
 
   @@map("cursos")
 }
@@ -149,4 +158,35 @@ model HistoricoResetQuiz {
   dataReset    DateTime @default(now())
 
   @@map("historico_reset_quizzes")
+}
+
+model PeriodoMatricula {
+  id          String      @id @default(uuid())
+  nome        String
+  dataInicio  DateTime
+  dataFim     DateTime
+  ativo       Boolean     @default(true)
+  cursoId     String
+  curso       Curso       @relation(fields: [cursoId], references: [id])
+  matriculas  Matricula[]
+
+  @@map("periodos_matricula")
+}
+
+model Matricula {
+  id                 String           @id @default(uuid())
+  usuarioId          String
+  usuario            Usuario          @relation(fields: [usuarioId], references: [id])
+  cursoId            String
+  curso              Curso            @relation(fields: [cursoId], references: [id])
+  periodoMatriculaId String
+  periodoMatricula   PeriodoMatricula @relation(fields: [periodoMatriculaId], references: [id])
+  
+  status             StatusMatricula  @default(MATRICULADO)
+  dataMatricula      DateTime         @default(now())
+  dataConclusao      DateTime?
+  dataDesistencia    DateTime?
+
+  @@unique([usuarioId, cursoId])
+  @@map("matriculas")
 }

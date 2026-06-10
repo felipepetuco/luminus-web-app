@@ -68,6 +68,14 @@ export default function Dashboard() {
             </button>
           )}
           <button 
+            onClick={() => navigate('/minhas-matriculas')}
+            style={{ background: 'transparent', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}
+            onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)' }}
+            onMouseOut={(e) => { e.currentTarget.style.background = 'transparent' }}
+          >
+            Minhas Matrículas
+          </button>
+          <button 
             onClick={handleLogout}
             style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}
             onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.15)' }}

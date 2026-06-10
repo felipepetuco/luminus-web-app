@@ -8,9 +8,10 @@ export async function GET() {
   try {
     const cursos = await prisma.curso.findMany({
       include: {
-        autor: {
+        professor: {
           select: { nome: true }
         },
+        periodosMatricula: true,
         _count: {
           select: { aulas: true }
         }
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
         titulo,
         descricao,
         status: status || 'RASCUNHO',
-        autorId: auth.user.id
+        professorId: auth.user.id
       }
     });
 

@@ -13,9 +13,10 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const curso = await prisma.curso.findUnique({
       where: { id },
       include: {
-        autor: {
+        professor: {
           select: { nome: true }
         },
+        periodosMatricula: true,
         aulas: {
           orderBy: { ordem: 'asc' },
           include: {
@@ -54,11 +55,16 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
   try {
     const body = await request.json();
-    const { titulo, descricao, status } = body;
+    const { titulo, descricao, status, professorId } = body;
+
+    const dataToUpdate: any = { titulo, descricao, status };
+    if (professorId) {
+      dataToUpdate.professorId = professorId;
+    }
 
     const cursoAtualizado = await prisma.curso.update({
       where: { id },
-      data: { titulo, descricao, status }
+      data: dataToUpdate
     });
 
     return NextResponse.json(cursoAtualizado);

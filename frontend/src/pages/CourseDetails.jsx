@@ -11,6 +11,8 @@ export default function CourseDetails() {
   const [curso, setCurso] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [matriculado, setMatriculado] = useState(false);
+  const [matriculaLoading, setMatriculaLoading] = useState(false);
 
   useEffect(() => {
     const fetchCursoDetails = async () => {
@@ -18,6 +20,12 @@ export default function CourseDetails() {
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
         const response = await axios.get(`http://localhost:3333/api/cursos/${id}`, { headers });
         setCurso(response.data);
+
+        if (token) {
+          const matriculasRes = await axios.get(`http://localhost:3333/api/me/matriculas`, { headers });
+          const m = matriculasRes.data.find(m => m.cursoId === id && m.status === 'MATRICULADO');
+          setMatriculado(!!m);
+        }
       } catch (err) {
         console.error(err);
         setError('Não foi possível carregar os detalhes do curso.');
@@ -30,6 +38,35 @@ export default function CourseDetails() {
       fetchCursoDetails();
     }
   }, [id, token]);
+
+  const handleMatricular = async (periodoId) => {
+    setMatriculaLoading(true);
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      await axios.post(`http://localhost:3333/api/cursos/${id}/matricula`, { periodoId }, { headers });
+      setMatriculado(true);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Erro ao matricular');
+    } finally {
+      setMatriculaLoading(false);
+    }
+  };
+
+  const handleDesistir = async () => {
+    if (!window.confirm('Tem certeza que deseja desistir do curso? Todo o seu progresso será perdido.')) return;
+    setMatriculaLoading(true);
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      await axios.delete(`http://localhost:3333/api/cursos/${id}/matricula`, { headers });
+      setMatriculado(false);
+      // Opcional: Atualizar a página para limpar o progresso em tela
+      window.location.reload();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Erro ao desistir');
+    } finally {
+      setMatriculaLoading(false);
+    }
+  };
 
   const getIconPorTipo = (tipo) => {
     switch(tipo) {
@@ -85,11 +122,55 @@ export default function CourseDetails() {
               style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginBottom: '1rem' }}
               dangerouslySetInnerHTML={{ __html: curso.descricao }}
             />
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)' }}>
-              <span>Criado por <strong>{curso.autor?.nome}</strong></span>
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)', marginBottom: '1.5rem' }}>
+              <span>Criado por <strong>{curso.professor?.nome}</strong></span>
               <span>•</span>
               <span>{curso.aulas?.length} Módulos</span>
             </div>
+
+            {token && (
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                {!matriculado ? (() => {
+                  const now = new Date();
+                  const periodoAberto = curso.periodosMatricula?.find(p => {
+                    if (p.ativo === false) return false;
+                    const inicio = new Date(p.dataInicio);
+                    const fim = new Date(p.dataFim);
+                    fim.setHours(23, 59, 59, 999); // Final do dia
+                    return now >= inicio && now <= fim;
+                  });
+
+                  return periodoAberto ? (
+                    <button 
+                      className="btn-primary" 
+                      onClick={() => handleMatricular(periodoAberto.id)}
+                      disabled={matriculaLoading}
+                    >
+                      {matriculaLoading ? 'Matriculando...' : 'Matricular-se Agora'}
+                    </button>
+                  ) : (
+                    <button className="btn-primary" style={{ opacity: 0.5, cursor: 'not-allowed' }} disabled>
+                      Matrículas Encerradas
+                    </button>
+                  );
+                })() : (
+                  <>
+                    <button className="btn-primary" style={{ background: 'var(--success-color)' }} disabled>
+                      <CheckCircle size={18} /> Matriculado
+                    </button>
+                    <button 
+                      onClick={handleDesistir}
+                      disabled={matriculaLoading}
+                      style={{ background: 'transparent', border: '1px solid #ef4444', color: '#ef4444', padding: '0.6rem 1rem', borderRadius: 'var(--radius-md)', cursor: 'pointer', transition: '0.2s' }}
+                      onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'; }}
+                      onMouseOut={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                    >
+                      Desistir do Curso
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -109,9 +190,14 @@ export default function CourseDetails() {
                     <span style={{ color: 'var(--accent-primary)', marginRight: '0.5rem' }}>Módulo {aula.ordem}.</span>
                     {aula.titulo}
                   </h4>
-                  <Link to={`/aula/${aula.id}`} style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.4rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-fast)', textDecoration: 'none' }}>
-                    {aula.progresso && aula.progresso.length > 0 ? 'Revisar Módulo' : 'Iniciar Módulo'}
-                  </Link>
+                  {matriculado && (
+                    <Link to={`/aula/${aula.id}`} style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', padding: '0.4rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-fast)', textDecoration: 'none' }}>
+                      {aula.progresso && aula.progresso.length > 0 ? 'Revisar Módulo' : 'Iniciar Módulo'}
+                    </Link>
+                  )}
+                  {!matriculado && (
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Acesso restrito</span>
+                  )}
                 </div>
                 
                 {aula.materiais && aula.materiais.length > 0 ? (

@@ -24,7 +24,11 @@ export default function LessonView() {
       setAula(response.data);
     } catch (err) {
       console.error(err);
-      setError('Não foi possível carregar a aula.');
+      if (err.response?.status === 403) {
+        setError(err.response.data.error || 'Acesso restrito à alunos matriculados.');
+      } else {
+        setError('Não foi possível carregar a aula.');
+      }
     } finally {
       setLoading(false);
     }

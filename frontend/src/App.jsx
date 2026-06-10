@@ -6,6 +6,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import CourseDetails from './pages/CourseDetails';
 import LessonView from './pages/LessonView';
+import MinhasMatriculas from './pages/MinhasMatriculas';
 import AdminCursos from './pages/AdminCursos';
 import CourseForm from './pages/CourseForm';
 import AdminUsuarios from './pages/AdminUsuarios';
@@ -106,6 +107,14 @@ function AppRoutes() {
         element={
           <PrivateRoute>
             <LessonView />
+          </PrivateRoute>
+        } 
+      />
+      <Route 
+        path="/minhas-matriculas" 
+        element={
+          <PrivateRoute>
+            <MinhasMatriculas />
           </PrivateRoute>
         } 
       />

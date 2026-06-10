@@ -51,10 +51,35 @@ async function main() {
     data: {
       titulo: 'Fundamentos do Novo Testamento',
       descricao: 'Um estudo introdutório sobre os Evangelhos e as cartas de Paulo, projetado para fortalecer a base bíblica da comunidade.',
-      autorId: professor.id,
+      professorId: professor.id,
     },
   })
   console.log(`📚 Curso criado: ${curso.titulo}`)
+
+  // 3.1 Criar Período de Matrícula (Turma 1)
+  const dataHoje = new Date()
+  const dataFim = new Date()
+  dataFim.setMonth(dataFim.getMonth() + 2) // Matrículas abertas por 2 meses
+
+  const turma = await prisma.periodoMatricula.create({
+    data: {
+      nome: 'Turma 1 - Edição de Lançamento',
+      dataInicio: dataHoje,
+      dataFim: dataFim,
+      cursoId: curso.id,
+    }
+  })
+  console.log(`🏫 Período de Matrícula criado: ${turma.nome}`)
+
+  // 3.2 Matricular o Aluno-teste na Turma
+  const matricula = await prisma.matricula.create({
+    data: {
+      usuarioId: aluno.id,
+      cursoId: curso.id,
+      periodoMatriculaId: turma.id,
+    }
+  })
+  console.log(`🎓 Aluno matriculado no curso: ${curso.titulo}`)
 
   // 4. Criar uma Aula
   const aula = await prisma.aula.create({

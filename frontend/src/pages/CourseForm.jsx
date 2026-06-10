@@ -17,9 +17,12 @@ export default function CourseForm() {
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
   const [status, setStatus] = useState('RASCUNHO');
+  const [professorId, setProfessorId] = useState(user?.id || '');
   const [aulas, setAulas] = useState([]);
+  const [periodos, setPeriodos] = useState([]);
+  const [professores, setProfessores] = useState([]);
   
-  const [loading, setLoading] = useState(isEditing);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -46,24 +49,29 @@ export default function CourseForm() {
 
   const config = { headers: { Authorization: `Bearer ${token}` } };
 
-  const fetchCurso = async () => {
+  const fetchCursoEProfessores = async () => {
     try {
-      const response = await axios.get(`http://localhost:3333/api/cursos/${id}`);
-      setTitulo(response.data.titulo);
-      setDescricao(response.data.descricao);
-      setStatus(response.data.status || 'RASCUNHO');
-      setAulas(response.data.aulas || []);
+      const profRes = await axios.get('http://localhost:3333/api/usuarios/professores', config);
+      setProfessores(profRes.data);
+
+      if (isEditing) {
+        const response = await axios.get(`http://localhost:3333/api/cursos/${id}`);
+        setTitulo(response.data.titulo);
+        setDescricao(response.data.descricao);
+        setStatus(response.data.status || 'RASCUNHO');
+        setProfessorId(response.data.professorId || user?.id);
+        setAulas(response.data.aulas || []);
+        setPeriodos(response.data.periodosMatricula || []);
+      }
     } catch (err) {
-      setError('Erro ao carregar os dados do curso.');
+      setError('Erro ao carregar os dados.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (isEditing) {
-      fetchCurso();
-    }
+    fetchCursoEProfessores();
   }, [id, isEditing]);
 
   const handleSubmit = async (e) => {
@@ -73,10 +81,10 @@ export default function CourseForm() {
 
     try {
       if (isEditing) {
-        await axios.put(`http://localhost:3333/api/cursos/${id}`, { titulo, descricao, status }, config);
+        await axios.put(`http://localhost:3333/api/cursos/${id}`, { titulo, descricao, status, professorId }, config);
         alert('Curso atualizado com sucesso!');
       } else {
-        await axios.post('http://localhost:3333/api/cursos', { titulo, descricao, status }, config);
+        await axios.post('http://localhost:3333/api/cursos', { titulo, descricao, status, professorId }, config);
         navigate('/admin/cursos');
       }
     } catch (err) {
@@ -86,13 +94,49 @@ export default function CourseForm() {
     }
   };
 
+  // --- Funções de Períodos de Matrícula ---
+  const handleNovoPeriodo = async () => {
+    const nome = window.prompt('Nome da Turma (Ex: Turma 1 - 2024):');
+    if (!nome) return;
+    const dataInicio = window.prompt('Data de Início (YYYY-MM-DD):');
+    if (!dataInicio) return;
+    const dataFim = window.prompt('Data de Término (YYYY-MM-DD):');
+    if (!dataFim) return;
+
+    try {
+      await axios.post(`http://localhost:3333/api/cursos/${id}/periodos`, { nome, dataInicio, dataFim }, config);
+      fetchCursoEProfessores();
+    } catch (err) {
+      alert('Erro ao criar período.');
+    }
+  };
+
+  const handleDeletePeriodo = async (periodoId) => {
+    if (!window.confirm('Excluir este período? Não será possível se houver alunos matriculados.')) return;
+    try {
+      await axios.delete(`http://localhost:3333/api/cursos/${id}/periodos/${periodoId}`, config);
+      fetchCursoEProfessores();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Erro ao excluir período.');
+    }
+  };
+
+  const handleTogglePeriodoAtivo = async (periodo) => {
+    try {
+      await axios.put(`http://localhost:3333/api/cursos/${id}/periodos/${periodo.id}`, { ativo: !periodo.ativo }, config);
+      fetchCursoEProfessores();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Erro ao atualizar período.');
+    }
+  };
+
   // --- Funções de Aulas ---
   const handleNovaAula = async () => {
     const nomeAula = window.prompt('Qual o título do novo Módulo/Aula?');
     if (!nomeAula) return;
     try {
       await axios.post(`http://localhost:3333/api/cursos/${id}/aulas`, { titulo: nomeAula }, config);
-      fetchCurso(); // Recarrega para trazer a nova aula
+      fetchCursoEProfessores(); // Recarrega para trazer a nova aula
     } catch (err) {
       alert('Erro ao criar aula');
     }
@@ -102,7 +146,7 @@ export default function CourseForm() {
     if (!window.confirm('Excluir esta aula e todos os seus materiais?')) return;
     try {
       await axios.delete(`http://localhost:3333/api/aulas/${aulaId}`, config);
-      fetchCurso(); // Após excluir, o backend reordena, então pegamos as novas ordens
+      fetchCursoEProfessores(); // Após excluir, o backend reordena, então pegamos as novas ordens
     } catch (err) {
       alert('Erro ao excluir aula');
     }
@@ -188,7 +232,7 @@ export default function CourseForm() {
     } catch (err) {
       console.error(err);
       alert('Erro ao salvar a nova ordem no servidor.');
-      fetchCurso(); // reverter caso dê erro
+      fetchCursoEProfessores(); // reverter caso dê erro
     }
   };
 
@@ -212,7 +256,7 @@ export default function CourseForm() {
 
     try {
       await axios.post(`http://localhost:3333/api/aulas/${aulaId}/materiais`, { tipo, url }, config);
-      fetchCurso();
+      fetchCursoEProfessores();
     } catch (err) {
       alert('Erro ao adicionar material');
     }
@@ -226,7 +270,7 @@ export default function CourseForm() {
         tipo: 'TEXTO', 
         conteudoTexto: sanitizedHTML 
       }, config);
-      fetchCurso();
+      fetchCursoEProfessores();
       setTextModalOpen(false);
     } catch (err) {
       alert('Erro ao adicionar material de texto');
@@ -236,7 +280,7 @@ export default function CourseForm() {
     if (!window.confirm('Excluir este material?')) return;
     try {
       await axios.delete(`http://localhost:3333/api/materiais/${materialId}`, config);
-      fetchCurso();
+      fetchCursoEProfessores();
     } catch (err) {
       alert('Erro ao excluir material');
     }
@@ -303,6 +347,15 @@ export default function CourseForm() {
               </select>
             </div>
 
+            <div className="input-group">
+              <label className="input-label">Professor Responsável</label>
+              <select className="input-field" value={professorId} onChange={(e) => setProfessorId(e.target.value)}>
+                {professores.map(p => (
+                  <option key={p.id} value={p.id}>{p.nome}</option>
+                ))}
+              </select>
+            </div>
+
             {error && <span className="text-error" style={{ marginBottom: '1.5rem', display: 'block' }}>{error}</span>}
 
             <button type="submit" className="btn-primary" disabled={saving}>
@@ -311,16 +364,54 @@ export default function CourseForm() {
           </form>
 
           {isEditing && (
-            <div className="glass-panel" style={{ padding: '2.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>
-                <div>
-                  <h3 style={{ margin: 0 }}>Gerenciar Módulos e Aulas</h3>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Arraste os itens para reordená-los.</span>
+            <>
+              <div className="glass-panel" style={{ padding: '2.5rem', marginBottom: '2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>
+                  <div>
+                    <h3 style={{ margin: 0 }}>Gerenciar Turmas (Períodos de Matrícula)</h3>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Defina quando os alunos poderão se matricular.</span>
+                  </div>
+                  <button type="button" onClick={handleNovoPeriodo} className="btn-primary" style={{ padding: '0.4rem 1rem', width: 'auto', fontSize: '0.9rem' }}>
+                    <Plus size={16} /> Adicionar Turma
+                  </button>
                 </div>
-                <button type="button" onClick={handleNovaAula} className="btn-primary" style={{ padding: '0.4rem 1rem', width: 'auto', fontSize: '0.9rem' }}>
-                  <Plus size={16} /> Adicionar Aula
-                </button>
+
+                {periodos.length === 0 ? (
+                  <p style={{ color: 'var(--text-secondary)', textAlign: 'center' }}>Nenhum período de matrícula cadastrado.</p>
+                ) : (
+                  <ul style={{ listStyle: 'none' }}>
+                    {periodos.map(p => (
+                      <li key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--bg-secondary)', marginBottom: '0.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
+                        <div>
+                          <strong>{p.nome}</strong> {p.ativo === false && <span style={{ fontSize: '0.8rem', padding: '0.2rem 0.4rem', background: '#ef4444', color: 'white', borderRadius: '4px', marginLeft: '0.5rem' }}>Inativa</span>}
+                          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                            Início: {new Date(p.dataInicio).toLocaleDateString()} | Fim: {new Date(p.dataFim).toLocaleDateString()}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                          <button type="button" onClick={() => handleTogglePeriodoAtivo(p)} style={{ background: 'transparent', border: '1px solid ' + (p.ativo === false ? 'var(--success-color)' : 'var(--text-secondary)'), color: p.ativo === false ? 'var(--success-color)' : 'var(--text-secondary)', cursor: 'pointer', padding: '0.3rem 0.6rem', borderRadius: '4px', fontSize: '0.8rem' }}>
+                            {p.ativo === false ? 'Reativar' : 'Inativar'}
+                          </button>
+                          <button type="button" onClick={() => handleDeletePeriodo(p.id)} style={{ background: 'transparent', border: 'none', color: 'var(--error-color)', cursor: 'pointer' }}>
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
+
+              <div className="glass-panel" style={{ padding: '2.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>
+                  <div>
+                    <h3 style={{ margin: 0 }}>Gerenciar Módulos e Aulas</h3>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Arraste os itens para reordená-los.</span>
+                  </div>
+                  <button type="button" onClick={handleNovaAula} className="btn-primary" style={{ padding: '0.4rem 1rem', width: 'auto', fontSize: '0.9rem' }}>
+                    <Plus size={16} /> Adicionar Aula
+                  </button>
+                </div>
 
               {aulas.length === 0 ? (
                 <p style={{ color: 'var(--text-secondary)', textAlign: 'center' }}>Nenhuma aula cadastrada ainda.</p>
@@ -414,6 +505,7 @@ export default function CourseForm() {
                 </div>
               )}
             </div>
+            </>
           )}
         </>
       )}
@@ -451,7 +543,7 @@ export default function CourseForm() {
         <AdminQuizEditor 
           aula={activeQuizAula} 
           onClose={() => setQuizModalOpen(false)} 
-          onSave={() => { setQuizModalOpen(false); fetchCurso(); }} 
+          onSave={() => { setQuizModalOpen(false); fetchCursoEProfessores(); }} 
         />
       )}
     </div>

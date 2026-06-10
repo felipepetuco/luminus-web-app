@@ -12,6 +12,34 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
     }
 
+    // Primeiro busca o curso da aula para verificar a matrícula
+    const aulaBasic = await prisma.aula.findUnique({
+      where: { id: params.id },
+      select: { cursoId: true }
+    });
+
+    if (!aulaBasic) {
+      return NextResponse.json({ error: 'Aula não encontrada' }, { status: 404 });
+    }
+
+    // Verifica se é administrador ou professor
+    const isPrivileged = user.role === 'ADMINISTRADOR' || user.role === 'LIDER' || user.role === 'PROFESSOR';
+
+    if (!isPrivileged) {
+      const matricula = await prisma.matricula.findUnique({
+        where: {
+          usuarioId_cursoId: {
+            usuarioId: user.id,
+            cursoId: aulaBasic.cursoId
+          }
+        }
+      });
+
+      if (!matricula || matricula.status !== 'MATRICULADO') {
+        return NextResponse.json({ error: 'Acesso negado. É necessário estar matriculado no curso.' }, { status: 403 });
+      }
+    }
+
     const aula = await prisma.aula.findUnique({
       where: { id: params.id },
       include: {
