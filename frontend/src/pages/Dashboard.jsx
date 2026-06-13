@@ -68,6 +68,16 @@ export default function Dashboard() {
               Usuários
             </button>
           )}
+          {(user?.role === 'ADMINISTRADOR' || user?.role === 'LIDER') && (
+            <button 
+              onClick={() => navigate('/admin/relatorios')}
+              style={{ background: 'var(--accent-primary)', border: 'none', color: '#fff', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}
+              onMouseOver={(e) => { e.currentTarget.style.background = 'var(--accent-hover)' }}
+              onMouseOut={(e) => { e.currentTarget.style.background = 'var(--accent-primary)' }}
+            >
+              Relatórios
+            </button>
+          )}
           <button 
             onClick={() => navigate('/minhas-matriculas')}
             style={{ background: 'transparent', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', transition: 'var(--transition-fast)' }}

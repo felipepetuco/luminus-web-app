@@ -10,6 +10,7 @@ import MinhasMatriculas from './pages/MinhasMatriculas';
 import AdminCursos from './pages/AdminCursos';
 import CourseForm from './pages/CourseForm';
 import AdminUsuarios from './pages/AdminUsuarios';
+import AdminRelatorios from './pages/AdminRelatorios';
 
 // Componente para proteger rotas privadas
 const PrivateRoute = ({ children }) => {
@@ -151,6 +152,14 @@ function AppRoutes() {
           <SuperAdminRoute>
             <AdminUsuarios />
           </SuperAdminRoute>
+        } 
+      />
+      <Route 
+        path="/admin/relatorios" 
+        element={
+          <AdminRoute>
+            <AdminRelatorios />
+          </AdminRoute>
         } 
       />
       
