@@ -13,7 +13,7 @@ export default function AdminCursos() {
 
   const fetchCursos = async () => {
     try {
-      const response = await axios.get('http://localhost:3333/api/cursos');
+      const response = await axios.get('/api/cursos');
       setCursos(response.data);
     } catch (err) {
       setError('Não foi possível carregar os cursos.');
@@ -30,7 +30,7 @@ export default function AdminCursos() {
     if (!window.confirm('Tem certeza que deseja excluir este curso e todas as suas aulas? Esta ação não pode ser desfeita.')) return;
     
     try {
-      await axios.delete(`http://localhost:3333/api/cursos/${id}`, {
+      await axios.delete(`/api/cursos/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       // Atualiza a lista após deletar

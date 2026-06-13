@@ -33,7 +33,7 @@ export default function QuizViewer({ quiz, onComplete }) {
     
     setResetting(true);
     try {
-      await axios.post(`http://localhost:3333/api/quizzes/${quiz.id}/reset`, {}, {
+      await axios.post(`/api/quizzes/${quiz.id}/reset`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       // Limpar estados
@@ -66,7 +66,7 @@ export default function QuizViewer({ quiz, onComplete }) {
     const nota = (acertos / quiz.questoes.length) * 100;
 
     try {
-      await axios.post(`http://localhost:3333/api/quizzes/${quiz.id}/responder`, { nota, respostas }, {
+      await axios.post(`/api/quizzes/${quiz.id}/responder`, { nota, respostas }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setResultado({ nota });

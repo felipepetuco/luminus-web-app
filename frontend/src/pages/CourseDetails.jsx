@@ -18,11 +18,11 @@ export default function CourseDetails() {
     const fetchCursoDetails = async () => {
       try {
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const response = await axios.get(`http://localhost:3333/api/cursos/${id}`, { headers });
+        const response = await axios.get(`/api/cursos/${id}`, { headers });
         setCurso(response.data);
 
         if (token) {
-          const matriculasRes = await axios.get(`http://localhost:3333/api/me/matriculas`, { headers });
+          const matriculasRes = await axios.get(`/api/me/matriculas`, { headers });
           const m = matriculasRes.data.find(m => m.cursoId === id && m.status === 'MATRICULADO');
           setMatriculado(!!m);
         }
@@ -43,7 +43,7 @@ export default function CourseDetails() {
     setMatriculaLoading(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      await axios.post(`http://localhost:3333/api/cursos/${id}/matricula`, { periodoId }, { headers });
+      await axios.post(`/api/cursos/${id}/matricula`, { periodoId }, { headers });
       setMatriculado(true);
     } catch (err) {
       alert(err.response?.data?.error || 'Erro ao matricular');
@@ -57,7 +57,7 @@ export default function CourseDetails() {
     setMatriculaLoading(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      await axios.delete(`http://localhost:3333/api/cursos/${id}/matricula`, { headers });
+      await axios.delete(`/api/cursos/${id}/matricula`, { headers });
       setMatriculado(false);
       // Opcional: Atualizar a página para limpar o progresso em tela
       window.location.reload();

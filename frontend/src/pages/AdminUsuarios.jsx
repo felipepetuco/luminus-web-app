@@ -23,7 +23,7 @@ export default function AdminUsuarios() {
 
   const fetchUsuarios = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3333'}/api/usuarios`, {
+      const response = await fetch(`/api/usuarios`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!response.ok) throw new Error('Falha ao carregar usuários');
@@ -73,8 +73,8 @@ export default function AdminUsuarios() {
     e.preventDefault();
     try {
       const url = isEditing 
-        ? `${import.meta.env.VITE_API_URL || 'http://localhost:3333'}/api/usuarios/${formData.id}`
-        : `${import.meta.env.VITE_API_URL || 'http://localhost:3333'}/api/usuarios`;
+        ? `/api/usuarios/${formData.id}`
+        : `/api/usuarios`;
         
       const method = isEditing ? 'PUT' : 'POST';
       
@@ -107,7 +107,7 @@ export default function AdminUsuarios() {
   const handleDelete = async (id) => {
     if (!window.confirm('Tem certeza que deseja excluir este usuário?')) return;
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3333'}/api/usuarios/${id}`, {
+      const response = await fetch(`/api/usuarios/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });

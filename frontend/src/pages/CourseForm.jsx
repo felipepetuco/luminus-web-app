@@ -51,11 +51,11 @@ export default function CourseForm() {
 
   const fetchCursoEProfessores = async () => {
     try {
-      const profRes = await axios.get('http://localhost:3333/api/usuarios/professores', config);
+      const profRes = await axios.get('/api/usuarios/professores', config);
       setProfessores(profRes.data);
 
       if (isEditing) {
-        const response = await axios.get(`http://localhost:3333/api/cursos/${id}`);
+        const response = await axios.get(`/api/cursos/${id}`);
         setTitulo(response.data.titulo);
         setDescricao(response.data.descricao);
         setStatus(response.data.status || 'RASCUNHO');
@@ -92,10 +92,10 @@ export default function CourseForm() {
 
     try {
       if (isEditing) {
-        await axios.put(`http://localhost:3333/api/cursos/${id}`, { titulo, descricao, status, professorId }, config);
+        await axios.put(`/api/cursos/${id}`, { titulo, descricao, status, professorId }, config);
         alert('Curso atualizado com sucesso!');
       } else {
-        await axios.post('http://localhost:3333/api/cursos', { titulo, descricao, status, professorId }, config);
+        await axios.post('/api/cursos', { titulo, descricao, status, professorId }, config);
         navigate('/admin/cursos');
       }
     } catch (err) {
@@ -115,7 +115,7 @@ export default function CourseForm() {
     if (!dataFim) return;
 
     try {
-      await axios.post(`http://localhost:3333/api/cursos/${id}/periodos`, { nome, dataInicio, dataFim }, config);
+      await axios.post(`/api/cursos/${id}/periodos`, { nome, dataInicio, dataFim }, config);
       fetchCursoEProfessores();
     } catch (err) {
       alert('Erro ao criar período.');
@@ -125,7 +125,7 @@ export default function CourseForm() {
   const handleDeletePeriodo = async (periodoId) => {
     if (!window.confirm('Excluir este período? Não será possível se houver alunos matriculados.')) return;
     try {
-      await axios.delete(`http://localhost:3333/api/cursos/${id}/periodos/${periodoId}`, config);
+      await axios.delete(`/api/cursos/${id}/periodos/${periodoId}`, config);
       fetchCursoEProfessores();
     } catch (err) {
       alert(err.response?.data?.error || 'Erro ao excluir período.');
@@ -134,7 +134,7 @@ export default function CourseForm() {
 
   const handleTogglePeriodoAtivo = async (periodo) => {
     try {
-      await axios.put(`http://localhost:3333/api/cursos/${id}/periodos/${periodo.id}`, { ativo: !periodo.ativo }, config);
+      await axios.put(`/api/cursos/${id}/periodos/${periodo.id}`, { ativo: !periodo.ativo }, config);
       fetchCursoEProfessores();
     } catch (err) {
       alert(err.response?.data?.error || 'Erro ao atualizar período.');
@@ -146,7 +146,7 @@ export default function CourseForm() {
     const nomeAula = window.prompt('Qual o título do novo Módulo/Aula?');
     if (!nomeAula) return;
     try {
-      await axios.post(`http://localhost:3333/api/cursos/${id}/aulas`, { titulo: nomeAula }, config);
+      await axios.post(`/api/cursos/${id}/aulas`, { titulo: nomeAula }, config);
       fetchCursoEProfessores(); // Recarrega para trazer a nova aula
     } catch (err) {
       alert('Erro ao criar aula');
@@ -156,7 +156,7 @@ export default function CourseForm() {
   const handleDeleteAula = async (aulaId) => {
     if (!window.confirm('Excluir esta aula e todos os seus materiais?')) return;
     try {
-      await axios.delete(`http://localhost:3333/api/aulas/${aulaId}`, config);
+      await axios.delete(`/api/aulas/${aulaId}`, config);
       fetchCursoEProfessores(); // Após excluir, o backend reordena, então pegamos as novas ordens
     } catch (err) {
       alert('Erro ao excluir aula');
@@ -176,7 +176,7 @@ export default function CourseForm() {
   const saveEditAula = async (aulaId) => {
     if (!editAulaTitulo.trim()) return;
     try {
-      await axios.put(`http://localhost:3333/api/aulas/${aulaId}`, { titulo: editAulaTitulo }, config);
+      await axios.put(`/api/aulas/${aulaId}`, { titulo: editAulaTitulo }, config);
       setAulas(aulas.map(a => a.id === aulaId ? { ...a, titulo: editAulaTitulo } : a));
       setEditingAulaId(null);
     } catch (err) {
@@ -194,7 +194,7 @@ export default function CourseForm() {
     if (!activeAulaForText) return;
     try {
       const sanitizedHTML = DOMPurify.sanitize(aulaTexto);
-      await axios.put(`http://localhost:3333/api/aulas/${activeAulaForText.id}`, { 
+      await axios.put(`/api/aulas/${activeAulaForText.id}`, { 
         titulo: activeAulaForText.titulo,
         conteudoTexto: sanitizedHTML 
       }, config);
@@ -239,7 +239,7 @@ export default function CourseForm() {
     // Salvar no Backend
     try {
       const aulasIds = aulasReordenadas.map(a => a.id);
-      await axios.put(`http://localhost:3333/api/cursos/${id}/aulas/reorder`, { aulasIds }, config);
+      await axios.put(`/api/cursos/${id}/aulas/reorder`, { aulasIds }, config);
     } catch (err) {
       console.error(err);
       alert('Erro ao salvar a nova ordem no servidor.');
@@ -266,7 +266,7 @@ export default function CourseForm() {
     if (!url) return;
 
     try {
-      await axios.post(`http://localhost:3333/api/aulas/${aulaId}/materiais`, { tipo, url }, config);
+      await axios.post(`/api/aulas/${aulaId}/materiais`, { tipo, url }, config);
       fetchCursoEProfessores();
     } catch (err) {
       alert('Erro ao adicionar material');
@@ -277,7 +277,7 @@ export default function CourseForm() {
     if (!novoTexto.trim() || !activeAulaId) return;
     try {
       const sanitizedHTML = DOMPurify.sanitize(novoTexto);
-      await axios.post(`http://localhost:3333/api/aulas/${activeAulaId}/materiais`, { 
+      await axios.post(`/api/aulas/${activeAulaId}/materiais`, { 
         tipo: 'TEXTO', 
         conteudoTexto: sanitizedHTML 
       }, config);
@@ -290,7 +290,7 @@ export default function CourseForm() {
   const handleDeleteMaterial = async (materialId) => {
     if (!window.confirm('Excluir este material?')) return;
     try {
-      await axios.delete(`http://localhost:3333/api/materiais/${materialId}`, config);
+      await axios.delete(`/api/materiais/${materialId}`, config);
       fetchCursoEProfessores();
     } catch (err) {
       alert('Erro ao excluir material');

@@ -23,7 +23,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:3333/api/auth/register', {
+      const response = await axios.post('/api/auth/register', {
         nome,
         email,
         senha,

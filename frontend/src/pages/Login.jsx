@@ -20,7 +20,7 @@ export default function Login() {
 
     try {
       // Importante: a URL do backend está na porta 3333, certifique-se de configurar via variável de ambiente num cenário real
-      const response = await axios.post('http://localhost:3333/api/auth/login', {
+      const response = await axios.post('/api/auth/login', {
         email,
         senha,
       });

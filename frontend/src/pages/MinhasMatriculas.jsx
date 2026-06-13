@@ -15,7 +15,7 @@ export default function MinhasMatriculas() {
     const fetchMatriculas = async () => {
       try {
         const headers = { Authorization: `Bearer ${token}` };
-        const response = await axios.get('http://localhost:3333/api/me/matriculas', { headers });
+        const response = await axios.get('/api/me/matriculas', { headers });
         setMatriculas(response.data);
       } catch (err) {
         console.error(err);

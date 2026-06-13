@@ -19,7 +19,7 @@ export default function LessonView() {
   const fetchAula = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://localhost:3333/api/aulas/${id}`, {
+      const response = await axios.get(`/api/aulas/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setAula(response.data);
@@ -45,12 +45,12 @@ export default function LessonView() {
     try {
       setSavingProgress(true);
       if (aula.isConcluida) {
-        await axios.delete(`http://localhost:3333/api/aulas/${id}/concluir`, {
+        await axios.delete(`/api/aulas/${id}/concluir`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setAula({ ...aula, isConcluida: false });
       } else {
-        await axios.post(`http://localhost:3333/api/aulas/${id}/concluir`, {}, {
+        await axios.post(`/api/aulas/${id}/concluir`, {}, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setAula({ ...aula, isConcluida: true });

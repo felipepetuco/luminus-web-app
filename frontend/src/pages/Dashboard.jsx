@@ -14,7 +14,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchCursos = async () => {
       try {
-        const response = await axios.get('http://localhost:3333/api/cursos');
+        const response = await axios.get('/api/cursos');
         setCursos(response.data);
       } catch (err) {
         console.error(err);

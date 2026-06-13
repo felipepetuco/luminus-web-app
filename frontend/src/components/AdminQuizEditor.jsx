@@ -90,14 +90,14 @@ export default function AdminQuizEditor({ aula, onClose, onSave }) {
       }));
 
       if (jaTemQuiz) {
-        await axios.put(`http://localhost:3333/api/quizzes/${aula.quiz.id}`, {
+        await axios.put(`/api/quizzes/${aula.quiz.id}`, {
           questoes: questoesFormatadas
         }, {
           headers: { Authorization: `Bearer ${token}` }
         });
         alert('Quiz atualizado com sucesso!');
       } else {
-        await axios.post('http://localhost:3333/api/quizzes', {
+        await axios.post('/api/quizzes', {
           aulaId: aula.id,
           questoes: questoesFormatadas
         }, {
@@ -121,7 +121,7 @@ export default function AdminQuizEditor({ aula, onClose, onSave }) {
 
     try {
       setDeleting(true);
-      await axios.delete(`http://localhost:3333/api/quizzes/${aula.quiz.id}`, {
+      await axios.delete(`/api/quizzes/${aula.quiz.id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Quiz excluído com sucesso!');
