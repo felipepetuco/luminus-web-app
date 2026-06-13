@@ -15,7 +15,8 @@ export default function Dashboard() {
     const fetchCursos = async () => {
       try {
         const response = await axios.get('/api/cursos');
-        setCursos(response.data);
+        const cursosAtivos = response.data.filter(c => c.status === 'ATIVO');
+        setCursos(cursosAtivos);
       } catch (err) {
         console.error(err);
         setError('Não foi possível carregar os cursos disponíveis.');
