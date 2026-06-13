@@ -150,7 +150,20 @@ export default function LessonView() {
                       {mat.url ? (
                         <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', borderRadius: 'var(--radius-lg)' }}>
                           <iframe 
-                            src={mat.url.includes('youtube') ? mat.url.replace('watch?v=', 'embed/') : mat.url} 
+                            src={(() => {
+                              try {
+                                const urlObj = new URL(mat.url);
+                                if (urlObj.hostname.includes('youtube.com') && urlObj.searchParams.has('v')) {
+                                  return `https://www.youtube.com/embed/${urlObj.searchParams.get('v')}`;
+                                }
+                                if (urlObj.hostname === 'youtu.be') {
+                                  return `https://www.youtube.com/embed${urlObj.pathname}`;
+                                }
+                                return mat.url;
+                              } catch (e) {
+                                return mat.url;
+                              }
+                            })()}
                             style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
                             allowFullScreen
                             title="Video Player"
