@@ -74,6 +74,17 @@ export default function CourseForm() {
     fetchCursoEProfessores();
   }, [id, isEditing]);
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (textModalOpen) setTextModalOpen(false);
+        if (aulaTextModalOpen) setAulaTextModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [textModalOpen, aulaTextModalOpen]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -491,15 +502,17 @@ export default function CourseForm() {
                           <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.3)', marginBottom: '1rem' }}>Nenhum material anexado.</p>
                         )}
 
-                        <button onClick={() => handleNovoMaterial(aula.id)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px dashed var(--border-color)', color: 'var(--text-secondary)', padding: '0.3rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer' }}>
-                          + Anexar Vídeo/PDF/Texto
-                        </button>
-                        <button onClick={() => openAulaTextModal(aula)} style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid var(--success-color)', color: 'var(--success-color)', padding: '0.3rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', marginLeft: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                          <FileText size={14} /> Editar Conteúdo da Aula
-                        </button>
-                        <button onClick={() => { setActiveQuizAula(aula); setQuizModalOpen(true); }} style={{ background: 'rgba(99, 102, 241, 0.1)', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.3rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', marginLeft: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                          <ClipboardList size={14} /> {aula.quiz ? 'Gerenciar Quiz' : 'Adicionar Quiz'}
-                        </button>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+                          <button onClick={() => handleNovoMaterial(aula.id)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px dashed var(--border-color)', color: 'var(--text-secondary)', padding: '0.5rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', flex: '1 1 auto', textAlign: 'center' }}>
+                            + Anexar Vídeo/PDF/Texto
+                          </button>
+                          <button onClick={() => openAulaTextModal(aula)} style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid var(--success-color)', color: 'var(--success-color)', padding: '0.5rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem', flex: '1 1 auto' }}>
+                            <FileText size={14} /> Editar Conteúdo
+                          </button>
+                          <button onClick={() => { setActiveQuizAula(aula); setQuizModalOpen(true); }} style={{ background: 'rgba(99, 102, 241, 0.1)', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.5rem 0.8rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem', flex: '1 1 auto' }}>
+                            <ClipboardList size={14} /> {aula.quiz ? 'Gerenciar Quiz' : 'Adicionar Quiz'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -515,7 +528,7 @@ export default function CourseForm() {
       {/* Modal TipTap para Novo Texto (Material Antigo) */}
       {textModalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="glass-panel" style={{ padding: '2rem', width: '800px', maxWidth: '90%' }}>
+          <div className="glass-panel modal-container" style={{ padding: '2rem', width: '800px', maxWidth: '90%' }}>
             <h3 style={{ marginBottom: '1.5rem' }}>Adicionar Material de Texto</h3>
             <RichTextEditor content={novoTexto} onChange={setNovoTexto} />
             <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', justifyContent: 'flex-end' }}>
@@ -529,7 +542,7 @@ export default function CourseForm() {
       {/* Modal TipTap para Editar ConteudoTexto da Aula */}
       {aulaTextModalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="glass-panel" style={{ padding: '2rem', width: '800px', maxWidth: '90%' }}>
+          <div className="glass-panel modal-container" style={{ padding: '2rem', width: '800px', maxWidth: '90%' }}>
             <h3 style={{ marginBottom: '1.5rem' }}>Editar Conteúdo: {activeAulaForText?.titulo}</h3>
             <RichTextEditor content={aulaTexto} onChange={setAulaTexto} />
             <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', justifyContent: 'flex-end' }}>

@@ -110,7 +110,7 @@ export default function CourseDetails() {
 
       <header className="glass-panel" style={{ padding: '2.5rem', marginBottom: '2.5rem', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: 0, left: 0, width: '4px', height: '100%', background: 'var(--accent-primary)' }}></div>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.5rem' }}>
+        <div className="course-details-header" style={{ display: 'flex', alignItems: 'flex-start', gap: '1.5rem' }}>
           <div style={{ background: 'rgba(99, 102, 241, 0.1)', padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
             <BookOpen color="var(--accent-primary)" size={40} />
           </div>
@@ -129,7 +129,7 @@ export default function CourseDetails() {
             </div>
 
             {token && (
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              <div className="course-details-actions" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                 {!matriculado ? (() => {
                   const now = new Date();
                   const periodoAberto = curso.periodosMatricula?.find(p => {

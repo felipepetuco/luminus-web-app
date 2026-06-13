@@ -35,7 +35,7 @@ export default function Dashboard() {
   return (
     <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }} className="animate-fade-in">
       
-      <header className="glass-panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.5rem 2rem', marginBottom: '2rem' }}>
+      <header className="glass-panel dashboard-header" style={{ padding: '1.5rem 2rem', marginBottom: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <div style={{ background: 'var(--accent-primary)', padding: '0.75rem', borderRadius: 'var(--radius-md)' }}>
             <BookOpen color="#fff" size={24} />
@@ -46,7 +46,7 @@ export default function Dashboard() {
           </div>
         </div>
         
-        <div style={{ display: 'flex', gap: '1rem' }}>
+        <div className="header-actions" style={{ display: 'flex', gap: '1rem' }}>
           {(user?.isProfessor || user?.role === 'PROFESSOR' || user?.role === 'LIDER' || user?.role === 'ADMINISTRADOR') && (
             <button 
               onClick={() => navigate('/admin/cursos')}

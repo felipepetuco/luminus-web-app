@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, CheckCircle, Circle, PlayCircle, FileText, FileDown, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Circle, PlayCircle, FileText, FileDown, Loader2, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import QuizViewer from '../components/QuizViewer';
 
@@ -14,6 +14,7 @@ export default function LessonView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [savingProgress, setSavingProgress] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const fetchAula = async () => {
     try {
@@ -104,15 +105,25 @@ export default function LessonView() {
           </div>
         </div>
 
-        <button 
-          onClick={toggleConcluida}
-          disabled={savingProgress}
-          className={aula.isConcluida ? 'btn-success' : 'btn-outline'}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', opacity: savingProgress ? 0.7 : 1 }}
-        >
-          {aula.isConcluida ? <CheckCircle size={18} /> : <Circle size={18} />}
-          {aula.isConcluida ? 'Concluída' : 'Marcar como concluída'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <button 
+            onClick={toggleConcluida}
+            disabled={savingProgress}
+            className={aula.isConcluida ? 'btn-success' : 'btn-outline'}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', opacity: savingProgress ? 0.7 : 1 }}
+          >
+            {aula.isConcluida ? <CheckCircle size={18} /> : <Circle size={18} />}
+            <span className="hide-on-mobile">{aula.isConcluida ? 'Concluída' : 'Marcar como concluída'}</span>
+          </button>
+
+          <button 
+            className="lesson-sidebar-toggle-btn"
+            onClick={() => setIsSidebarOpen(true)}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', display: 'none', alignItems: 'center' }}
+          >
+            <Menu size={24} />
+          </button>
+        </div>
       </header>
 
       {/* Main Content */}
@@ -194,10 +205,23 @@ export default function LessonView() {
           </div>
         </main>
         
+        {/* Overlay do Sidebar no Mobile */}
+        <div 
+          className={`lesson-sidebar-overlay ${isSidebarOpen ? 'open' : ''}`} 
+          onClick={() => setIsSidebarOpen(false)}
+        />
+
         {/* Sidebar Conteúdo do Curso */}
-        <aside style={{ width: '320px', background: 'var(--bg-secondary)', borderLeft: '1px solid var(--border-color)', overflowY: 'auto' }}>
-          <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-color)' }}>
+        <aside className={`lesson-sidebar-container ${isSidebarOpen ? 'open' : ''}`}>
+          <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Conteúdo do Curso</h3>
+            <button 
+              className="lesson-sidebar-toggle-btn"
+              onClick={() => setIsSidebarOpen(false)}
+              style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'none' }}
+            >
+              <X size={24} />
+            </button>
           </div>
           <div style={{ padding: '1rem' }}>
             {cursoAulas.map((a) => (

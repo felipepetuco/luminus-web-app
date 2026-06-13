@@ -13,6 +13,14 @@ export default function AdminQuizEditor({ aula, onClose, onSave }) {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
     if (jaTemQuiz && aula.quiz.questoes && aula.quiz.questoes.length > 0) {
       const questoesFormatadas = aula.quiz.questoes.map(q => ({
         id: q.id, // ID preservado para o UPDATE
@@ -128,7 +136,7 @@ export default function AdminQuizEditor({ aula, onClose, onSave }) {
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-      <div className="glass-panel" style={{ padding: '2rem', width: '800px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div className="glass-panel modal-container" style={{ padding: '2rem', width: '800px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
           <h3>{jaTemQuiz ? 'Editar Quiz para:' : 'Adicionar Quiz para:'} {aula.titulo}</h3>
           <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={24} /></button>
@@ -194,17 +202,17 @@ export default function AdminQuizEditor({ aula, onClose, onSave }) {
             <Plus size={16} /> Adicionar Nova Questão
           </button>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
-            <div>
+          <div className="course-details-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
+            <div style={{ flex: '1 1 auto' }}>
               {jaTemQuiz && (
-                <button className="btn-outline" onClick={handleDeleteQuiz} disabled={deleting} style={{ color: 'var(--error-color)', borderColor: 'var(--error-color)' }}>
+                <button className="btn-outline" onClick={handleDeleteQuiz} disabled={deleting} style={{ color: 'var(--error-color)', borderColor: 'var(--error-color)', width: '100%', justifyContent: 'center' }}>
                   {deleting ? 'Excluindo...' : <><Trash2 size={18} style={{ marginRight: '0.5rem', display: 'inline' }} /> Excluir Quiz</>}
                 </button>
               )}
             </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <button className="btn-outline" onClick={onClose}>Cancelar</button>
-              <button className="btn-primary" onClick={handleSave} disabled={saving}>
+            <div className="course-details-actions" style={{ display: 'flex', gap: '1rem', flex: '2 1 auto' }}>
+              <button className="btn-outline" onClick={onClose} style={{ flex: 1, justifyContent: 'center' }}>Cancelar</button>
+              <button className="btn-primary" onClick={handleSave} disabled={saving} style={{ flex: 1, justifyContent: 'center' }}>
                 {saving ? 'Salvando...' : <><Save size={18} style={{ marginRight: '0.5rem', display: 'inline' }} /> Salvar Quiz</>}
               </button>
             </div>

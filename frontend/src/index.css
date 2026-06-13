@@ -195,3 +195,97 @@ body {
 .link:hover {
   color: var(--text-primary);
 }
+
+.header-actions {
+  justify-content: flex-end;
+}
+
+/* Responsive Overrides (Mobile First Concept Applied) */
+@media (max-width: 767px) {
+  /* Dashboard Header */
+  .dashboard-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1.5rem !important;
+  }
+  .header-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+  .header-actions button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* Course Details */
+  .course-details-header {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .course-details-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+  .course-details-actions button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .rich-text-content {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  /* Modals */
+  .modal-container {
+    width: 95% !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+  }
+  /* Utilitários */
+  .hide-on-mobile {
+    display: none !important;
+  }
+}
+
+/* Lesson View Sidebar */
+.lesson-sidebar-container {
+  width: 320px;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border-color);
+  overflow-y: auto;
+}
+.lesson-sidebar-overlay {
+  display: none;
+}
+.lesson-sidebar-toggle-btn {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .lesson-sidebar-container {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+  .lesson-sidebar-container.open {
+    transform: translateX(0);
+  }
+  .lesson-sidebar-overlay.open {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.5);
+    z-index: 90;
+  }
+  .lesson-sidebar-toggle-btn {
+    display: flex !important;
+  }
+}
