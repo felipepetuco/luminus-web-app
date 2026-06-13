@@ -300,9 +300,10 @@ export default function CourseForm() {
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }} className="animate-fade-in">
-      
-      <button 
+    <>
+      <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }} className="animate-fade-in">
+        
+        <button 
         onClick={() => navigate('/admin/cursos')}
         style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', marginBottom: '1.5rem', padding: '0.5rem', transition: 'var(--transition-fast)' }}
         onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
@@ -509,6 +510,7 @@ export default function CourseForm() {
           )}
         </>
       )}
+      </div>
 
       {/* Modal TipTap para Novo Texto (Material Antigo) */}
       {textModalOpen && (
@@ -546,6 +548,6 @@ export default function CourseForm() {
           onSave={() => { setQuizModalOpen(false); fetchCursoEProfessores(); }} 
         />
       )}
-    </div>
+    </>
   );
 }
