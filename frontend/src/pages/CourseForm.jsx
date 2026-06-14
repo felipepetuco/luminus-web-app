@@ -47,6 +47,14 @@ export default function CourseForm() {
   const [activeAulaForText, setActiveAulaForText] = useState(null);
   const [aulaTexto, setAulaTexto] = useState('');
 
+  // Estados para Modal de Material
+  const [materialModalOpen, setMaterialModalOpen] = useState(false);
+  const [materialTipo, setMaterialTipo] = useState('VIDEO');
+  const [materialUrl, setMaterialUrl] = useState('');
+  const [materialFile, setMaterialFile] = useState(null);
+  const [materialAulaId, setMaterialAulaId] = useState(null);
+  const [uploadingMaterial, setUploadingMaterial] = useState(false);
+
   const config = { headers: { Authorization: `Bearer ${token}` } };
 
   const fetchCursoEProfessores = async () => {
@@ -248,28 +256,58 @@ export default function CourseForm() {
   };
 
   // --- Funções de Materiais ---
-  const handleNovoMaterial = async (aulaId) => {
-    const tipo = window.prompt('Qual o tipo de material? (VIDEO, TEXTO, PDF)', 'VIDEO')?.toUpperCase();
-    if (!['VIDEO', 'TEXTO', 'PDF'].includes(tipo)) {
-      if(tipo) alert('Tipo inválido. Escolha VIDEO, TEXTO ou PDF.');
-      return;
-    }
+  const handleNovoMaterial = (aulaId) => {
+    setMaterialAulaId(aulaId);
+    setMaterialTipo('VIDEO');
+    setMaterialUrl('');
+    setMaterialFile(null);
+    setMaterialModalOpen(true);
+  };
+
+  const submitMaterial = async () => {
+    if (!materialAulaId) return;
     
-    if (tipo === 'TEXTO') {
-      setActiveAulaId(aulaId);
+    if (materialTipo === 'TEXTO') {
+      setMaterialModalOpen(false);
+      setActiveAulaId(materialAulaId);
       setNovoTexto('');
       setTextModalOpen(true);
       return;
     }
 
-    const url = window.prompt('Cole a URL do arquivo ou vídeo:');
-    if (!url) return;
-
     try {
-      await axios.post(`/api/aulas/${aulaId}/materiais`, { tipo, url }, config);
+      setUploadingMaterial(true);
+      if (materialTipo === 'PDF') {
+        if (!materialFile) {
+          alert('Selecione um arquivo PDF.');
+          setUploadingMaterial(false);
+          return;
+        }
+        const formData = new FormData();
+        formData.append('tipo', 'PDF');
+        formData.append('file', materialFile);
+        
+        await axios.post(`/api/aulas/${materialAulaId}/materiais`, formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${token}`
+          }
+        });
+      } else {
+        if (!materialUrl) {
+          alert('Insira a URL do vídeo.');
+          setUploadingMaterial(false);
+          return;
+        }
+        await axios.post(`/api/aulas/${materialAulaId}/materiais`, { tipo: 'VIDEO', url: materialUrl }, config);
+      }
+      
       fetchCursoEProfessores();
+      setMaterialModalOpen(false);
     } catch (err) {
-      alert('Erro ao adicionar material');
+      alert('Erro ao adicionar material: ' + (err.response?.data?.error || err.message));
+    } finally {
+      setUploadingMaterial(false);
     }
   };
 
@@ -548,6 +586,68 @@ export default function CourseForm() {
             <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', justifyContent: 'flex-end' }}>
               <button className="btn-outline" onClick={() => setAulaTextModalOpen(false)}>Cancelar</button>
               <button className="btn-primary" onClick={saveAulaTexto}>Salvar Conteúdo</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Material */}
+      {materialModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div className="glass-panel modal-container" style={{ padding: '2rem', width: '500px', maxWidth: '90%' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <h3 style={{ margin: 0 }}>Adicionar Material</h3>
+              <button onClick={() => setMaterialModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="input-group">
+              <label className="input-label">Tipo de Material</label>
+              <select className="input-field" value={materialTipo} onChange={(e) => setMaterialTipo(e.target.value)}>
+                <option value="VIDEO">Vídeo (URL)</option>
+                <option value="TEXTO">Texto Rico (Editor)</option>
+                <option value="PDF">Anexo (Arquivo PDF)</option>
+              </select>
+            </div>
+
+            {materialTipo === 'VIDEO' && (
+              <div className="input-group">
+                <label className="input-label">URL do Vídeo</label>
+                <input 
+                  type="url" 
+                  className="input-field" 
+                  placeholder="https://youtu.be/..." 
+                  value={materialUrl} 
+                  onChange={(e) => setMaterialUrl(e.target.value)} 
+                />
+              </div>
+            )}
+
+            {materialTipo === 'PDF' && (
+              <div className="input-group">
+                <label className="input-label">Arquivo PDF</label>
+                <input 
+                  type="file" 
+                  accept=".pdf"
+                  className="input-field" 
+                  onChange={(e) => setMaterialFile(e.target.files[0])} 
+                  style={{ padding: '0.5rem' }}
+                />
+              </div>
+            )}
+
+            {materialTipo === 'TEXTO' && (
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+                O editor de texto será aberto na próxima etapa.
+              </p>
+            )}
+
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+              <button className="btn-outline" onClick={() => setMaterialModalOpen(false)} disabled={uploadingMaterial}>Cancelar</button>
+              <button className="btn-primary" onClick={submitMaterial} disabled={uploadingMaterial}>
+                {uploadingMaterial ? <Loader2 className="animate-spin" size={18} /> : (materialTipo === 'TEXTO' ? 'Avançar' : 'Salvar')}
+              </button>
             </div>
           </div>
         </div>
