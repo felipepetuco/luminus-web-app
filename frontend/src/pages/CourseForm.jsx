@@ -55,6 +55,12 @@ export default function CourseForm() {
   const [materialAulaId, setMaterialAulaId] = useState(null);
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
 
+  // Estados para Modal de Período
+  const [periodoModalOpen, setPeriodoModalOpen] = useState(false);
+  const [novoPeriodoNome, setNovoPeriodoNome] = useState('');
+  const [novoPeriodoInicio, setNovoPeriodoInicio] = useState('');
+  const [novoPeriodoFim, setNovoPeriodoFim] = useState('');
+
   const config = { headers: { Authorization: `Bearer ${token}` } };
 
   const fetchCursoEProfessores = async () => {
@@ -114,17 +120,26 @@ export default function CourseForm() {
   };
 
   // --- Funções de Períodos de Matrícula ---
-  const handleNovoPeriodo = async () => {
-    const nome = window.prompt('Nome da Turma (Ex: Turma 1 - 2024):');
-    if (!nome) return;
-    const dataInicio = window.prompt('Data de Início (YYYY-MM-DD):');
-    if (!dataInicio) return;
-    const dataFim = window.prompt('Data de Término (YYYY-MM-DD):');
-    if (!dataFim) return;
+  const handleNovoPeriodo = () => {
+    setNovoPeriodoNome('');
+    setNovoPeriodoInicio('');
+    setNovoPeriodoFim('');
+    setPeriodoModalOpen(true);
+  };
 
+  const submitNovoPeriodo = async () => {
+    if (!novoPeriodoNome || !novoPeriodoInicio || !novoPeriodoFim) {
+      alert('Preencha todos os campos.');
+      return;
+    }
     try {
-      await axios.post(`/api/cursos/${id}/periodos`, { nome, dataInicio, dataFim }, config);
+      await axios.post(`/api/cursos/${id}/periodos`, { 
+        nome: novoPeriodoNome, 
+        dataInicio: novoPeriodoInicio, 
+        dataFim: novoPeriodoFim 
+      }, config);
       fetchCursoEProfessores();
+      setPeriodoModalOpen(false);
     } catch (err) {
       alert('Erro ao criar período.');
     }
@@ -660,6 +675,40 @@ export default function CourseForm() {
           onClose={() => setQuizModalOpen(false)} 
           onSave={() => { setQuizModalOpen(false); fetchCursoEProfessores(); }} 
         />
+      )}
+
+      {/* Modal de Período de Matrícula */}
+      {periodoModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div className="glass-panel modal-container" style={{ padding: '2rem', width: '400px', maxWidth: '90%' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <h3 style={{ margin: 0 }}>Novo Período de Matrícula</h3>
+              <button onClick={() => setPeriodoModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="input-group">
+              <label className="input-label">Nome da Turma</label>
+              <input type="text" className="input-field" placeholder="Ex: Turma 1 - 2024" value={novoPeriodoNome} onChange={(e) => setNovoPeriodoNome(e.target.value)} />
+            </div>
+
+            <div className="input-group">
+              <label className="input-label">Data de Início</label>
+              <input type="date" className="input-field" value={novoPeriodoInicio} onChange={(e) => setNovoPeriodoInicio(e.target.value)} />
+            </div>
+
+            <div className="input-group">
+              <label className="input-label">Data de Término</label>
+              <input type="date" className="input-field" value={novoPeriodoFim} onChange={(e) => setNovoPeriodoFim(e.target.value)} />
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
+              <button className="btn-outline" onClick={() => setPeriodoModalOpen(false)}>Cancelar</button>
+              <button className="btn-primary" onClick={submitNovoPeriodo}>Salvar</button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
